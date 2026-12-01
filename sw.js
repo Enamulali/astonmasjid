@@ -3,7 +3,7 @@
 // - the page itself tries the internet for 2.5 seconds for the newest version, then uses the saved copy;
 // - everything is saved on the first visit, so the app opens offline from then on;
 // - old copies are cleared out when a new version arrives.
-const CACHE = 'qs-app-v2';
+const CACHE = 'qs-app-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './wordmark.png', './favicon-32.png'];
 
 const assetsIn = (html) => [...new Set((html.match(/[\w./-]*assets\/[\w.-]+\.(?:js|css)/g) || []).map((p) => new URL(p, self.registration.scope).href))];
@@ -49,7 +49,8 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const net = fetch(req).then(async (r) => {
+      // always ask the server (GitHub would otherwise let the phone reuse an old page for 10 minutes)
+      const net = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(async (r) => {
         if (r.ok) { await cache.put('./', r.clone()); saveVersion(cache, await r.clone().text()); }
         return r;
       });
