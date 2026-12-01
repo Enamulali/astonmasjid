@@ -19,7 +19,7 @@ async function saveVersion(cache, html) {
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL).catch(() => {});
+    await cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))).catch(() => {});
     const page = await cache.match('./');
     if (page) await saveVersion(cache, await page.text());
     self.skipWaiting();
