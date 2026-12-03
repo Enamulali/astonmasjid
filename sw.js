@@ -3,7 +3,7 @@
 // - the page itself tries the internet for 2.5 seconds for the newest version, then uses the saved copy;
 // - everything is saved on the first visit, so the app opens offline from then on;
 // - old copies are cleared out when a new version arrives.
-const CACHE = 'qs-app-v3';
+const CACHE = 'qs-app-v4';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './wordmark.png', './favicon-32.png'];
 
 const assetsIn = (html) => [...new Set((html.match(/[\w./-]*assets\/[\w.-]+\.(?:js|css)/g) || []).map((p) => new URL(p, self.registration.scope).href))];
@@ -38,6 +38,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.searchParams.has('check')) return;   // the update check: always the server's copy
 
   // app files: from the phone first
   if (url.pathname.includes('/assets/')) {
